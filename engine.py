@@ -354,6 +354,16 @@ class Model:
         attendance=pwait[jj].copy()
         if use_geo:
             attendance*=travel_factor(mins[ii,jj],decay)  # assumed travel-attendance multiplier
+        het=ch.get('_heterogeneity')  # analysis-only (analysis/heterogeneity_experiment.py); not exposed by the server
+        if het:
+            # Per-cohort attendance: logit p = logit(p7_i) + ((wait_j - 7)/7) ln(OR_i) [+ N(0, sd_i^2) within-cohort spread,
+            # averaged by Gauss-Hermite quadrature], times exp(-ln2 * minutes / halflife_i).
+            p7=np.asarray(het.get('p7',np.full(n,.91)))[ii];orw=np.asarray(het.get('wait_or',np.full(n,.95)))[ii]
+            z=np.log(p7/(1-p7))+(waits_all[jj]-7)/7*np.log(orw)
+            sd=np.asarray(het.get('within_sd',np.zeros(n)))[ii]
+            gx,gw=np.polynomial.hermite_e.hermegauss(24);gw=gw/gw.sum()
+            attendance=(gw[None,:]/(1+np.exp(-np.clip(z[:,None]+sd[:,None]*gx[None,:],-60,60)))).sum(axis=1)
+            if use_geo: attendance*=np.exp(-np.log(2)*mins[ii,jj]/np.asarray(het.get('halflife',np.full(n,60.)))[ii])
         # Telehealth scenario: a share of every provider's slots is delivered by video. Those slots form a
         # second set of provider nodes (columns m..2m-1) with insurance-only eligibility, no travel limit, no
         # travel multiplier, and attendance odds scaled by the chosen effect. Every insurance-compatible
@@ -424,7 +434,8 @@ class Model:
             if v<dem[rows].sum()*(1-1e-6): v=group_flow(reach_mat,rows)
             standalone[g]=v
         if _internals is not None:
-            _internals.update(demand_val=demand_val,cohort_assigned=np.bincount(ii,weights=flows,minlength=n),window=transit_window,decay=decay,use_geo=use_geo,travel_mode=travel_mode)
+            _internals.update(A=A,b=b,maxflow=maxflow,attendance=attendance,ii=ii,jj=jj,flows=flows,completed=float(flows@attendance),
+                              demand_val=demand_val,cohort_assigned=np.bincount(ii,weights=flows,minlength=n),window=transit_window,decay=decay,use_geo=use_geo,travel_mode=travel_mode)
         assigned=float(flows.sum());completed=float(flows@attendance)
         both=np.bincount(jj,weights=flows,minlength=M);virtual=both[m:] if M>m else np.zeros(m)
         provider_assigned=both[:m]+virtual;tele_assigned=float(virtual.sum())

@@ -83,9 +83,9 @@ Assigned patients (32,078) and coverage (58.3%) are the same in every window. Th
 | Travel effect: group T(t) | 27,191 | 5.5% | 0 |
 | Wait cap 30 days | 27,431 | 5.7% | 0 |
 | Wait cap 14 days | 27,705 | 5.7% | 0 |
-| Telehealth 20% (neutral / better / worse) | 27,439 / 27,685 / 27,206 | 19.1% / 18.6% / 19.2% | 6,416 |
+| Telehealth 20% (neutral / better / worse) | 27,439 / 27,685 / 27,206 | tie: 3.3–43.8% (see note) | 6,416 |
 
-Assigned stays 32,078 in all of these runs. The default baseline was re-run after the change and is identical (27,047 expected completed, 5.1% lowest group). The calibration checks against published no-show rates, Medicaid acceptance and wait times are in `docs/RESEARCH_INTEGRATION.md` §4. The checks summarized there: default attendance (84%) is optimistic compared with the published no-show rates; synthetic Medicaid acceptance (80.5%) far exceeds measured rates (35.4%, 17.8%). The new controls, presets and the Patient view score were exercised in headless Chrome with no page errors.
+Assigned stays 32,078 in all of these runs. **Note (30 Nov 2026):** with telehealth, group coverage under the default objective is not unique; every value in the range shown is equally optimal (`docs/INTERVENTION_ANALYSIS.md` §2). The default baseline was re-run after the change and is identical (27,047 expected completed, 5.1% lowest group). The calibration checks against published no-show rates, Medicaid acceptance and wait times are in `docs/RESEARCH_INTEGRATION.md` §4. The checks summarized there: default attendance (84%) is optimistic compared with the published no-show rates; synthetic Medicaid acceptance (80.5%) far exceeds measured rates (35.4%, 17.8%). The new controls, presets and the Patient view score were exercised in headless Chrome with no page errors.
 
 ### Graph methods (added 18 November 2026)
 
